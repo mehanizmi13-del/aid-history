@@ -10,7 +10,7 @@ document.querySelectorAll('button[data-kind][data-key]').forEach((button) => {
     const source = 'assets/' + key;
     const map = button.querySelector('.map-surface')?.cloneNode(true);
     const media = map?.querySelector('img') ?? document.createElement(kind === 'video' ? 'video' : 'img');
-    if (!map) media.src = source + (kind === 'video' ? '.mp4' : '.webp');
+    if (!map) media.src = kind === 'video' ? source + '.mp4' : button.querySelector('img').src;
     media.loading = 'eager';
     if (kind === 'video') {
       media.controls = true;
@@ -93,4 +93,5 @@ window.addEventListener('resize', queueUpdate);
 document.querySelectorAll('details').forEach((details) => details.addEventListener('toggle', queueUpdate));
 document.fonts.ready.then(queueUpdate);
 updateNavigation();
+
 

@@ -29,10 +29,10 @@
     const p = motion.matches ? 0 : Math.min(1,Math.max(0,(top-opening.getBoundingClientRect().top)/Math.max(1,opening.offsetHeight-stage.offsetHeight)));
     const leaving = Math.min(1, Math.max(0,(top-stage.getBoundingClientRect().top)/stage.offsetHeight));
     const cheerEntry = smooth(p,.8,.92);
-    stage.style.setProperty('--cheer',cheerEntry * (1-smooth(leaving,0,.32)));
+    stage.style.setProperty('--cheer',cheerEntry * (1-smooth(leaving,0,.42)));
     stage.style.setProperty('--cheer-y',(-54 * (1-cheerEntry))+'svh');
-    stage.style.setProperty('--paper-fade',motion.matches ? 0 : smooth(leaving,.22,.88));
-    reading.style.setProperty('--title-rise', (motion.matches ? 0 : 28 * (1-smooth(leaving,0,.36))) + 'px');
+    stage.style.setProperty('--paper-fade',motion.matches ? 0 : smooth(p,.82,1)*.32 + .68*smooth(leaving,0,.72));
+    reading.style.setProperty('--title-rise', (motion.matches ? 0 : 18 * (1-smooth(leaving,0,.45))) + 'px');
     if (previous===p) return;
     previous=p;
     const out = smooth(p,.06,.34);
