@@ -129,27 +129,45 @@
   }
 
   const layers = [...document.querySelectorAll('.scenery div')];
-  const keys = ['ranked','ranked-2','stay-home-group','scrims','tournament','ranked','scrims','tournament','wagons-zone','ranked-2','scrims','algs','stakecube','ranked','algs'];
-  let active=-1, layer=0, pending=false;
-  function showChapter() {
-    pending=false;
-    const index=chapters.findLastIndex(c=>c.getBoundingClientRect().top<=innerHeight*.44);
-    updateDate(index);
-    if(index===active || index<0) return;
-    active=index;
-    const chapter=chapters[index];
-    const button=chapter.querySelector('button[data-kind=video]') || chapter.querySelector('button[data-kind]') || document.querySelector('#archiv [data-key="'+keys[index]+'"]');
-    if(!button) return;
-    const src=chapter.id==='algs-2021' ? 'assets/algs-zone.png' : button.querySelector('img').getAttribute('src');
+  // Frames from the team's highlights, independent of the clip cards.
+  const breaks = {
+    'ne-soshlis':['Через два дня, 16','ring'],
+    'dva-vospominaniya':['Из этих скримов','wagons'],
+    'mezhdu-matchami':['Мы начали вместе','routes'],
+    'algs-2021':['25 сентября мы','final'],
+    'pervye-prizovye':['Первое место досталось','win'],
+    'ne-posledniy-vecher':['Рейтинг продолжался','quiet']
+  };
+  const cues=chapters.map(chapter=>{
+    const cut=breaks[chapter.id];
+    if(!cut) return null;
+    return {el:[...chapter.querySelectorAll('p')].find(p=>p.textContent.startsWith(cut[0])),name:cut[1]};
+  });
+  let active='', requested='', layer=0, pending=false;
+  async function changeScene(name){
+    requested=name;
+    if(name===active) return;
+    const frame=new Image();
+    frame.src='assets/scenes/'+name+'.webp';
+    try { await frame.decode(); } catch { if(requested===name) requested=''; return; }
+    if(requested!==name || active===name) return;
+    active=name;
     layer=1-layer;
-    layers[layer].style.backgroundImage='url("'+(src.includes('stay-home')?'assets/worlds-edge-s10.jpg':src)+'")';
+    layers[layer].style.backgroundImage='url("'+frame.src+'")';
     layers[layer].classList.add('on');
     layers[1-layer].classList.remove('on');
+  }
+  function showChapter() {
+    pending=false;
+    const line=innerHeight*.44;
+    const index=chapters.findLastIndex(c=>c.getBoundingClientRect().top<=line);
+    updateDate(index);
+    const cue=cues[index];
+    const name=cue?.el && cue.el.getBoundingClientRect().top<=line ? cue.name : chapters[Math.max(0,index)].id;
+    if(name!==requested) changeScene(name);
   }
   function queue(){if(!pending){pending=true;requestAnimationFrame(showChapter)}}
   window.addEventListener('scroll',queue,{passive:true});
   window.addEventListener('resize',queue);
   showChapter();
 })();
-
-
