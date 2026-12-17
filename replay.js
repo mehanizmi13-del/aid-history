@@ -26,12 +26,16 @@
   function drawOpening() {
     queued = false;
     const top = document.querySelector('.site-header').offsetHeight;
-    const p = motion.matches ? 0 : Math.min(1,Math.max(0,(top-opening.getBoundingClientRect().top)/Math.max(1,opening.offsetHeight-stage.offsetHeight)));
+    const scroll = Math.max(0,top-opening.getBoundingClientRect().top);
+    const distance = Math.max(1,opening.offsetHeight-stage.offsetHeight);
+    // Reserve the extra 45svh at the end for the cheer, preserving the roster timing.
+    const cheerHold = .45*(stage.offsetHeight+top);
+    const p = motion.matches ? 0 : Math.min(1,scroll/Math.max(1,distance-cheerHold));
     const leaving = Math.min(1, Math.max(0,(top-stage.getBoundingClientRect().top)/stage.offsetHeight));
     const cheerEntry = smooth(p,.76,.86);
     stage.style.setProperty('--cheer',cheerEntry * (1-smooth(leaving,.10,.50)));
     stage.style.setProperty('--cheer-y',(-54 * (1-cheerEntry))+'svh');
-    stage.style.setProperty('--paper-fade',motion.matches ? 0 : smooth(p,.90,1)*.20 + .80*smooth(leaving,.10,.72));
+    stage.style.setProperty('--paper-fade',motion.matches ? 0 : smooth(scroll/distance,.90,1)*.20 + .80*smooth(leaving,.10,.72));
     reading.style.setProperty('--title-rise', (motion.matches ? 0 : 18 * (1-smooth(leaving,0,.45))) + 'px');
     if (previous===p) return;
     previous=p;
