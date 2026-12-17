@@ -116,7 +116,7 @@
 .footer { background: #18161c; }
 .reel-navigation { display: none; }
 .opening { position:relative; }
-.opening.animated { height:270svh; }
+.opening.animated { height:310svh; }
 @media (prefers-reduced-motion:no-preference) {
   .premiere:has(.opening.animated) + .reading {
     position:relative;
